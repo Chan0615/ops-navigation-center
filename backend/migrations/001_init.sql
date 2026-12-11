@@ -1,0 +1,62 @@
+CREATE DATABASE IF NOT EXISTS ops_navigation DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ops_navigation;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(128) NOT NULL UNIQUE,
+  display_name VARCHAR(128) NOT NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'member',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(64) NOT NULL UNIQUE,
+  sort_order INT NOT NULL DEFAULT 0,
+  deleted_at DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS systems (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(128) NOT NULL,
+  url VARCHAR(1024) NOT NULL,
+  icon_url VARCHAR(1024) NOT NULL DEFAULT '',
+  cover_url VARCHAR(1024) NOT NULL DEFAULT '',
+  description VARCHAR(500) NOT NULL DEFAULT '',
+  owner_name VARCHAR(128) NOT NULL DEFAULT '',
+  category_id BIGINT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'active',
+  visibility VARCHAR(16) NOT NULL DEFAULT 'private',
+  sort_order INT NOT NULL DEFAULT 0,
+  deleted_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_systems_category (category_id),
+  KEY idx_systems_status (status),
+  CONSTRAINT fk_systems_category FOREIGN KEY (category_id) REFERENCES categories(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS tags (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(64) NOT NULL UNIQUE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS system_tags (
+  system_id BIGINT NOT NULL,
+  tag_id BIGINT NOT NULL,
+  PRIMARY KEY (system_id, tag_id),
+  FOREIGN KEY (system_id) REFERENCES systems(id),
+  FOREIGN KEY (tag_id) REFERENCES tags(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id BIGINT NOT NULL,
+  system_id BIGINT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, system_id),
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (system_id) REFERENCES systems(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO categories(name, sort_order) VALUES
+('客服平台', 20), ('运维平台', 30), ('监控告警', 40), ('其他', 50);

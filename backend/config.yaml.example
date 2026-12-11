@@ -1,0 +1,16 @@
+server:
+  host: 127.0.0.1
+  port: 8081
+
+database:
+  host: 192.168.234.129
+  port: 3306
+  user: root
+  password: change-me
+  name: ops_navigation
+  charset: utf8mb4
+
+auth:
+  dev_user: devuser
+
+ldap: http://ldap.api.com:9099/
